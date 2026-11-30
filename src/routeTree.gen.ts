@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MyGamesRouteImport } from './routes/my-games'
+import { Route as CreateIndexRouteImport } from './routes/create.index'
+import { Route as CreateQuizRouteImport } from './routes/create.quiz'
+import { Route as CreateWheelRouteImport } from './routes/create.wheel'
+import { Route as PlayIndexRouteImport } from './routes/play.index'
+import { Route as PlayGachaRouteImport } from './routes/play.gacha'
+import { Route as PlayMatchRouteImport } from './routes/play.match'
+import { Route as PlayQuizRouteImport } from './routes/play.quiz'
+import { Route as PlayWheelRouteImport } from './routes/play.wheel'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyGamesRoute = MyGamesRouteImport.update({
+  id: '/my-games',
+  path: '/my-games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateIndexRoute = CreateIndexRouteImport.update({
+  id: '/create/',
+  path: '/create/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateQuizRoute = CreateQuizRouteImport.update({
+  id: '/create/quiz',
+  path: '/create/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateWheelRoute = CreateWheelRouteImport.update({
+  id: '/create/wheel',
+  path: '/create/wheel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayIndexRoute = PlayIndexRouteImport.update({
+  id: '/play/',
+  path: '/play/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayGachaRoute = PlayGachaRouteImport.update({
+  id: '/play/gacha',
+  path: '/play/gacha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayMatchRoute = PlayMatchRouteImport.update({
+  id: '/play/match',
+  path: '/play/match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayQuizRoute = PlayQuizRouteImport.update({
+  id: '/play/quiz',
+  path: '/play/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayWheelRoute = PlayWheelRouteImport.update({
+  id: '/play/wheel',
+  path: '/play/wheel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/my-games': typeof MyGamesRoute
+  '/create/quiz': typeof CreateQuizRoute
+  '/create/wheel': typeof CreateWheelRoute
+  '/play/gacha': typeof PlayGachaRoute
+  '/play/match': typeof PlayMatchRoute
+  '/play/quiz': typeof PlayQuizRoute
+  '/play/wheel': typeof PlayWheelRoute
+  '/create/': typeof CreateIndexRoute
+  '/play/': typeof PlayIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/my-games': typeof MyGamesRoute
+  '/create/quiz': typeof CreateQuizRoute
+  '/create/wheel': typeof CreateWheelRoute
+  '/play/gacha': typeof PlayGachaRoute
+  '/play/match': typeof PlayMatchRoute
+  '/play/quiz': typeof PlayQuizRoute
+  '/play/wheel': typeof PlayWheelRoute
+  '/create': typeof CreateIndexRoute
+  '/play': typeof PlayIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/my-games': typeof MyGamesRoute
+  '/create/quiz': typeof CreateQuizRoute
+  '/create/wheel': typeof CreateWheelRoute
+  '/play/gacha': typeof PlayGachaRoute
+  '/play/match': typeof PlayMatchRoute
+  '/play/quiz': typeof PlayQuizRoute
+  '/play/wheel': typeof PlayWheelRoute
+  '/create/': typeof CreateIndexRoute
+  '/play/': typeof PlayIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/my-games'
+    | '/create/quiz'
+    | '/create/wheel'
+    | '/play/gacha'
+    | '/play/match'
+    | '/play/quiz'
+    | '/play/wheel'
+    | '/create/'
+    | '/play/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/my-games'
+    | '/create/quiz'
+    | '/create/wheel'
+    | '/play/gacha'
+    | '/play/match'
+    | '/play/quiz'
+    | '/play/wheel'
+    | '/create'
+    | '/play'
+  id:
+    | '__root__'
+    | '/'
+    | '/my-games'
+    | '/create/quiz'
+    | '/create/wheel'
+    | '/play/gacha'
+    | '/play/match'
+    | '/play/quiz'
+    | '/play/wheel'
+    | '/create/'
+    | '/play/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MyGamesRoute: typeof MyGamesRoute
+  CreateQuizRoute: typeof CreateQuizRoute
+  CreateWheelRoute: typeof CreateWheelRoute
+  PlayGachaRoute: typeof PlayGachaRoute
+  PlayMatchRoute: typeof PlayMatchRoute
+  PlayQuizRoute: typeof PlayQuizRoute
+  PlayWheelRoute: typeof PlayWheelRoute
+  CreateIndexRoute: typeof CreateIndexRoute
+  PlayIndexRoute: typeof PlayIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +169,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-games': {
+      id: '/my-games'
+      path: '/my-games'
+      fullPath: '/my-games'
+      preLoaderRoute: typeof MyGamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create/': {
+      id: '/create/'
+      path: '/create'
+      fullPath: '/create/'
+      preLoaderRoute: typeof CreateIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create/quiz': {
+      id: '/create/quiz'
+      path: '/create/quiz'
+      fullPath: '/create/quiz'
+      preLoaderRoute: typeof CreateQuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create/wheel': {
+      id: '/create/wheel'
+      path: '/create/wheel'
+      fullPath: '/create/wheel'
+      preLoaderRoute: typeof CreateWheelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/': {
+      id: '/play/'
+      path: '/play'
+      fullPath: '/play/'
+      preLoaderRoute: typeof PlayIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/gacha': {
+      id: '/play/gacha'
+      path: '/play/gacha'
+      fullPath: '/play/gacha'
+      preLoaderRoute: typeof PlayGachaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/match': {
+      id: '/play/match'
+      path: '/play/match'
+      fullPath: '/play/match'
+      preLoaderRoute: typeof PlayMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/quiz': {
+      id: '/play/quiz'
+      path: '/play/quiz'
+      fullPath: '/play/quiz'
+      preLoaderRoute: typeof PlayQuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/wheel': {
+      id: '/play/wheel'
+      path: '/play/wheel'
+      fullPath: '/play/wheel'
+      preLoaderRoute: typeof PlayWheelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MyGamesRoute: MyGamesRoute,
+  CreateQuizRoute: CreateQuizRoute,
+  CreateWheelRoute: CreateWheelRoute,
+  PlayGachaRoute: PlayGachaRoute,
+  PlayMatchRoute: PlayMatchRoute,
+  PlayQuizRoute: PlayQuizRoute,
+  PlayWheelRoute: PlayWheelRoute,
+  CreateIndexRoute: CreateIndexRoute,
+  PlayIndexRoute: PlayIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

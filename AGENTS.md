@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- UI text is bilingual via `tx(en, zh)` from `src/lib/i18n.tsx`; language lives in localStorage and is read after hydration (`ready` flag) to avoid SSR mismatches.
+- Created games go through the `GameRepository` interface (`src/lib/game-repository.ts`); prototype uses localStorage so a Supabase-backed repo can replace it later (plan: `docs/supabase-architecture.md`).
+- Share links encode the whole game in `?d=` (base64url JSON) so sharing works without accounts or a server.
+- Pure game rules live in `src/lib/game-logic.ts` and are covered by `src/test/game-logic.test.ts`.
+- Brand colors are tokens (peach, sky, lavender, butter, mint + -deep variants) in `src/styles.css`; never hard-code colors.
