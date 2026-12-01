@@ -29,3 +29,20 @@ describe("share links", () => {
     expect(decodeGame("%%%")).toBeNull();
   });
 });
+
+import { applySpin, rankPlayers } from "@/lib/game-logic";
+describe("points wheel", () => {
+  const ps = [{ name: "A", color: "", icon: "", score: 0 }, { name: "B", color: "", icon: "", score: 0 }];
+  it("adds points (negative too) and passes the turn", () => {
+    let s = applySpin(ps, 0, 5);
+    expect(s.players[0]!.score).toBe(5);
+    expect(s.turn).toBe(1);
+    s = applySpin(s.players, s.turn, -3);
+    expect(s.players[1]!.score).toBe(-3);
+    expect(s.turn).toBe(0);
+  });
+  it("ranks by score with shared places for ties", () => {
+    const r = rankPlayers([{ ...ps[0]!, score: 2 }, { ...ps[1]!, score: 7 }, { name: "C", color: "", icon: "", score: 2 }]);
+    expect(r.map((x) => [x.player.score, x.place])).toEqual([[7, 1], [2, 2], [2, 2]]);
+  });
+});

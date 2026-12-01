@@ -35,3 +35,4 @@ use the editor.
 - Share links encode the whole game in `?d=` (base64url JSON) so sharing works without accounts or a server.
 - Pure game rules live in `src/lib/game-logic.ts` and are covered by `src/test/game-logic.test.ts`.
 - Brand colors are tokens (peach, sky, lavender, butter, mint + -deep variants) in `src/styles.css`; never hard-code colors.
+- Points Wheel (`/play/points`) keeps its in-progress game in localStorage (`playberry.pointswheel`) so scores survive a reload; scoring rules (`applySpin`, `rankPlayers`) live in game-logic.ts with tests.

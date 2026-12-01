@@ -71,3 +71,19 @@ export function isQuizData(v: unknown): v is QuizData {
     d.questions.every((q) => typeof q.question === "string" && Array.isArray(q.options) && q.options.length >= 2 && typeof q.answer === "number" && q.answer >= 0 && q.answer < q.options.length)
   );
 }
+
+// ---- Points wheel: players take turns spinning for points (negative points count too).
+export type ScorePlayer = { name: string; color: string; icon: string; score: number };
+
+/** Adds the spun points to the current player and passes the turn to the next player. */
+export function applySpin(players: ScorePlayer[], turn: number, points: number): { players: ScorePlayer[]; turn: number } {
+  if (players.length === 0) return { players, turn: 0 };
+  const t = ((turn % players.length) + players.length) % players.length;
+  return { players: players.map((p, i) => (i === t ? { ...p, score: p.score + points } : p)), turn: (t + 1) % players.length };
+}
+
+/** Final standings: highest score first; tied players share a place. */
+export function rankPlayers(players: ScorePlayer[]): { player: ScorePlayer; place: number }[] {
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+  return sorted.map((player) => ({ player, place: sorted.findIndex((p) => p.score === player.score) + 1 }));
+}

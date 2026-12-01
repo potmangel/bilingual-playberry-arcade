@@ -17,6 +17,7 @@ import { Route as CreateWheelRouteImport } from './routes/create.wheel'
 import { Route as PlayIndexRouteImport } from './routes/play.index'
 import { Route as PlayGachaRouteImport } from './routes/play.gacha'
 import { Route as PlayMatchRouteImport } from './routes/play.match'
+import { Route as PlayPointsRouteImport } from './routes/play.points'
 import { Route as PlayQuizRouteImport } from './routes/play.quiz'
 import { Route as PlayWheelRouteImport } from './routes/play.wheel'
 
@@ -60,6 +61,11 @@ const PlayMatchRoute = PlayMatchRouteImport.update({
   path: '/play/match',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayPointsRoute = PlayPointsRouteImport.update({
+  id: '/play/points',
+  path: '/play/points',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayQuizRoute = PlayQuizRouteImport.update({
   id: '/play/quiz',
   path: '/play/quiz',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/create/wheel': typeof CreateWheelRoute
   '/play/gacha': typeof PlayGachaRoute
   '/play/match': typeof PlayMatchRoute
+  '/play/points': typeof PlayPointsRoute
   '/play/quiz': typeof PlayQuizRoute
   '/play/wheel': typeof PlayWheelRoute
   '/create/': typeof CreateIndexRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/create/wheel': typeof CreateWheelRoute
   '/play/gacha': typeof PlayGachaRoute
   '/play/match': typeof PlayMatchRoute
+  '/play/points': typeof PlayPointsRoute
   '/play/quiz': typeof PlayQuizRoute
   '/play/wheel': typeof PlayWheelRoute
   '/create': typeof CreateIndexRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/create/wheel': typeof CreateWheelRoute
   '/play/gacha': typeof PlayGachaRoute
   '/play/match': typeof PlayMatchRoute
+  '/play/points': typeof PlayPointsRoute
   '/play/quiz': typeof PlayQuizRoute
   '/play/wheel': typeof PlayWheelRoute
   '/create/': typeof CreateIndexRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/create/wheel'
     | '/play/gacha'
     | '/play/match'
+    | '/play/points'
     | '/play/quiz'
     | '/play/wheel'
     | '/create/'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/create/wheel'
     | '/play/gacha'
     | '/play/match'
+    | '/play/points'
     | '/play/quiz'
     | '/play/wheel'
     | '/create'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/create/wheel'
     | '/play/gacha'
     | '/play/match'
+    | '/play/points'
     | '/play/quiz'
     | '/play/wheel'
     | '/create/'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   CreateWheelRoute: typeof CreateWheelRoute
   PlayGachaRoute: typeof PlayGachaRoute
   PlayMatchRoute: typeof PlayMatchRoute
+  PlayPointsRoute: typeof PlayPointsRoute
   PlayQuizRoute: typeof PlayQuizRoute
   PlayWheelRoute: typeof PlayWheelRoute
   CreateIndexRoute: typeof CreateIndexRoute
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayMatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/play/points': {
+      id: '/play/points'
+      path: '/play/points'
+      fullPath: '/play/points'
+      preLoaderRoute: typeof PlayPointsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/play/quiz': {
       id: '/play/quiz'
       path: '/play/quiz'
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreateWheelRoute: CreateWheelRoute,
   PlayGachaRoute: PlayGachaRoute,
   PlayMatchRoute: PlayMatchRoute,
+  PlayPointsRoute: PlayPointsRoute,
   PlayQuizRoute: PlayQuizRoute,
   PlayWheelRoute: PlayWheelRoute,
   CreateIndexRoute: CreateIndexRoute,
