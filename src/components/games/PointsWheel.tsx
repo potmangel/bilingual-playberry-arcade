@@ -14,7 +14,8 @@ const SPIN_MS = 3800;
 const KEY = "playberry.pointswheel";
 
 type Phase = "setup" | "play" | "end";
-type Saved = { phase: Phase; players: ScorePlayer[]; turn: number; set: keyof typeof SETS; history: { i: number; pts: number }[] };
+type SetKey = keyof typeof SETS | "custom";
+type Saved = { phase: Phase; players: ScorePlayer[]; turn: number; set: SetKey; custom?: number[]; history: { i: number; pts: number }[] };
 
 const fmt = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -35,7 +36,7 @@ export function PointsWheel() {
     try {
       const raw = localStorage.getItem(KEY);
       const v = raw ? (JSON.parse(raw) as Saved) : null;
-      if (v && Array.isArray(v.players) && v.players.length >= 2) setS(v);
+      if (v && Array.isArray(v.players) && v.players.length >= 2) setS({ ...v, custom: Array.isArray(v.custom) && v.custom.length >= 2 ? v.custom : [1, 2, 3, -1] });
       else setS((x) => ({ ...x, players: defaults() }));
     } catch {
       setS((x) => ({ ...x, players: defaults() }));
@@ -48,7 +49,9 @@ export function PointsWheel() {
     if (loaded) localStorage.setItem(KEY, JSON.stringify(s));
   }, [s, loaded]);
 
-  const values = SETS[s.set];
+  const custom = s.custom ?? [1, 2, 3, -1];
+  const values: readonly number[] = s.set === "custom" ? custom : SETS[s.set];
+  const setCustom = (next: number[]) => setS({ ...s, custom: next });
   const n = values.length;
   const seg = 360 / n;
   const cur = s.players[s.turn];
@@ -129,9 +132,33 @@ export function PointsWheel() {
                 <span className="block text-sm text-muted-foreground">{SETS[k].map(fmt).join("  ")}</span>
               </button>
             ))}
+            <button onClick={() => setS({ ...s, set: "custom", custom })} aria-pressed={s.set === "custom"}
+              className={`rounded-2xl border-2 p-3 text-left sm:col-span-2 ${s.set === "custom" ? "border-primary bg-muted" : "border-input"}`}>
+              <span className="font-extrabold">{tx("✏️ Custom (your own points)", "✏️ 自訂（自己設定分數）")}</span>
+              <span className="block text-sm text-muted-foreground">{custom.map(fmt).join("  ")}</span>
+            </button>
           </div>
+          {s.set === "custom" && (
+            <div className="mt-3">
+              <p className="text-sm text-muted-foreground">{tx("Each box is one space on the wheel. Use minus numbers to take points away.", "每一格就是轉盤上的一格，輸入負數就是扣分。")}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {custom.map((v, i) => (
+                  <div key={i} className="flex items-center gap-1 rounded-xl bg-background p-1">
+                    <input type="number" inputMode="numeric" value={Number.isNaN(v) ? "" : v} min={-999} max={999}
+                      aria-label={tx(`Space ${i + 1} points`, `第 ${i + 1} 格分數`)}
+                      onChange={(e) => setCustom(custom.map((x, j) => (j === i ? Math.max(-999, Math.min(999, Math.trunc(e.target.valueAsNumber))) : x)))}
+                      className="w-16 rounded-lg border-2 border-input bg-background px-2 py-1 text-center font-bold outline-hidden focus:border-primary" />
+                    <button onClick={() => setCustom(custom.filter((_, j) => j !== i))} disabled={custom.length <= 2}
+                      aria-label={tx("Remove space", "刪除這格")} className="rounded-lg p-1 text-muted-foreground hover:bg-muted disabled:opacity-30"><Minus className="h-4 w-4" /></button>
+                  </div>
+                ))}
+                <Button variant="outline" size="sm" className="gap-1 rounded-xl font-bold" disabled={custom.length >= 12}
+                  onClick={() => setCustom([...custom, 1])}><Plus className="h-4 w-4" />{tx("Add space", "新增一格")}</Button>
+              </div>
+            </div>
+          )}
         </div>
-        <Button size="lg" className="btn-pop h-14 w-full text-lg font-extrabold" disabled={s.players.some((p) => !p.name.trim())}
+        <Button size="lg" className="btn-pop h-14 w-full text-lg font-extrabold" disabled={s.players.some((p) => !p.name.trim()) || (s.set === "custom" && custom.some((v) => Number.isNaN(v)))}
           onClick={() => setS({ ...s, phase: "play", turn: 0, history: [], players: s.players.map((p) => ({ ...p, name: p.name.trim(), score: 0 })) })}>
           {tx("Start game!", "開始遊戲！")}
         </Button>
@@ -174,7 +201,7 @@ export function PointsWheel() {
               <g key={i}>
                 <path d={path(i)} fill={v < 0 ? "var(--muted)" : COLORS[i % 5]} stroke="var(--card)" strokeWidth="2" />
                 <text x="150" y="150" transform={`rotate(${i * seg + seg / 2 - 90} 150 150) translate(95 0)`} textAnchor="middle" dominantBaseline="middle"
-                  className="fill-foreground font-display font-extrabold" fontSize="22">{fmt(v)}</text>
+                  className="fill-foreground font-display font-extrabold" fontSize={n > 10 ? 15 : n > 8 ? 18 : 22}>{fmt(v)}</text>
               </g>
             ))}
           </g>
@@ -195,13 +222,17 @@ export function PointsWheel() {
         </Button>
         <ul className="space-y-2" aria-label={tx("Scoreboard", "計分板")}>
           {s.players.map((p, i) => (
-            <li key={i} className={`flex items-center gap-2 rounded-2xl bg-card p-2 pr-3 ${i === s.turn ? "ring-3 ring-primary" : ""}`}>
+            <li key={i}>
+              <button onClick={() => { if (!spinning) { setS({ ...s, turn: i }); setLast(null); } }} disabled={spinning} aria-pressed={i === s.turn}
+                className={`flex w-full items-center gap-2 rounded-2xl bg-card p-2 pr-3 text-left hover:bg-muted ${i === s.turn ? "ring-3 ring-primary" : ""}`}>
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg" style={{ background: p.color }}>{p.icon}</span>
               <span className="min-w-0 flex-1 truncate font-bold">{p.name}</span>
               <span className={`font-display text-xl font-extrabold ${p.score < 0 ? "text-destructive" : ""}`}>{p.score}</span>
+              </button>
             </li>
           ))}
         </ul>
+        <p className="text-center text-xs text-muted-foreground">{tx("Tap a player to choose who spins next.", "點選玩家，就能換他轉下一次。")}</p>
         <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" className="gap-1 font-bold" onClick={undo} disabled={spinning || s.history.length === 0}><RotateCcw className="h-4 w-4" />{tx("Undo", "復原")}</Button>
           <Button variant="secondary" className="font-bold" disabled={spinning} onClick={() => setS({ ...s, phase: "end" })}>{tx("End game", "結束遊戲")}</Button>
