@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, RotateCcw, Trophy } from "lucide-react";
+import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge } from "lucide-react";
+import { GameFrame } from "@/components/GameFrame";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { applySpin, rankPlayers, wheelTargetRotation, type ScorePlayer } from "@/lib/game-logic";
@@ -22,6 +25,8 @@ const fmt = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 export function PointsWheel() {
   const { tx } = useI18n();
   const [s, setS] = useState<Saved>({ phase: "setup", players: [], turn: 0, set: "spicy", history: [] });
+  const [editor, setEditor] = useState<"players" | "points" | null>(null);
+  const [draft, setDraft] = useState<Saved | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -29,7 +34,7 @@ export function PointsWheel() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const defaults = (): ScorePlayer[] =>
-    [0, 1, 2, 3].map((i) => ({ name: tx(`Player ${i + 1}`, `玩家 ${i + 1}`), color: COLORS[i]!, icon: ICONS[i]!, score: 0 }));
+    [0, 1, 2, 3].map((i) => ({ name: tx(`Player ${i + 1}`, `玩家 ${i + 1}`), color: COLORS[i] ?? "var(--peach)", icon: ICONS[i] ?? "🐰", score: 0 }));
 
   // Restore an unfinished game on this device after hydration.
   useEffect(() => {
@@ -51,13 +56,17 @@ export function PointsWheel() {
 
   const custom = s.custom ?? [1, 2, 3, -1];
   const values: readonly number[] = s.set === "custom" ? custom : SETS[s.set];
-  const setCustom = (next: number[]) => setS({ ...s, custom: next });
+  const config = draft ?? s;
+  const draftCustom = config.custom ?? [1, 2, 3, -1];
+  const setCustom = (next: number[]) => setDraft({ ...config, custom: next });
+  const openEditor = (kind: "players" | "points") => { setDraft({ ...s, players: s.players.map((p) => ({ ...p })) }); setEditor(kind); };
+  const closeEditor = () => { setEditor(null); setDraft(null); };
   const n = values.length;
   const seg = 360 / n;
   const cur = s.players[s.turn];
 
   const edit = (i: number, patch: Partial<ScorePlayer>) =>
-    setS({ ...s, players: s.players.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
+    setDraft({ ...config, players: config.players.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
 
   const spin = () => {
     if (spinning || !cur) return;
@@ -90,73 +99,17 @@ export function PointsWheel() {
 
   if (!loaded) return <div className="min-h-64" />;
 
+  const renderGame = () => {
   if (s.phase === "setup") {
     return (
       <div className="space-y-5">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {s.players.map((p, i) => (
-            <div key={i} className="rounded-3xl bg-card p-4 shadow-pop">
-              <div className="flex items-center gap-2">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl" style={{ background: p.color }}>{p.icon}</span>
-                <input value={p.name} maxLength={16} onChange={(e) => edit(i, { name: e.target.value })} aria-label={tx(`Player ${i + 1} name`, `玩家 ${i + 1} 名字`)}
-                  className="min-w-0 flex-1 rounded-xl border-2 border-input bg-background px-3 py-2 font-bold outline-hidden focus:border-primary" />
-                <button onClick={() => setS({ ...s, players: s.players.filter((_, j) => j !== i) })} disabled={s.players.length <= 2}
-                  aria-label={tx("Remove player", "移除玩家")} className="shrink-0 rounded-xl p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"><Minus className="h-5 w-5" /></button>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={tx("Character", "角色")}>
-                {ICONS.map((ic) => (
-                  <button key={ic} onClick={() => edit(i, { icon: ic })} aria-pressed={p.icon === ic}
-                    className={`h-8 w-8 rounded-full text-lg ${p.icon === ic ? "bg-muted ring-3 ring-primary" : "hover:bg-muted"}`}>{ic}</button>
-                ))}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={tx("Colour", "顏色")}>
-                {COLORS.map((c, k) => (
-                  <button key={c} onClick={() => edit(i, { color: c })} aria-pressed={p.color === c} aria-label={tx(`Colour ${k + 1}`, `顏色 ${k + 1}`)}
-                    className={`h-7 w-7 rounded-full border-2 border-card ${p.color === c ? "ring-3 ring-foreground" : ""}`} style={{ background: c }} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <Button variant="outline" disabled={s.players.length >= 8} className="w-full gap-2 rounded-xl font-bold"
-          onClick={() => { const i = s.players.length; setS({ ...s, players: [...s.players, { name: tx(`Player ${i + 1}`, `玩家 ${i + 1}`), color: COLORS[i % COLORS.length]!, icon: ICONS[i % ICONS.length]!, score: 0 }] }); }}>
-          <Plus className="h-4 w-4" />{tx("Add player", "新增玩家")}
-        </Button>
-        <div className="rounded-3xl bg-card p-4 shadow-pop">
-          <p className="text-sm font-bold">{tx("Wheel points", "轉盤分數")}</p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {(Object.keys(SETS) as (keyof typeof SETS)[]).map((k) => (
-              <button key={k} onClick={() => setS({ ...s, set: k })} aria-pressed={s.set === k}
-                className={`rounded-2xl border-2 p-3 text-left ${s.set === k ? "border-primary bg-muted" : "border-input"}`}>
-                <span className="font-extrabold">{k === "happy" ? tx("😊 Happy (all plus)", "😊 開心版（全部加分）") : tx("🌶️ Spicy (with minus)", "🌶️ 刺激版（有扣分）")}</span>
-                <span className="block text-sm text-muted-foreground">{SETS[k].map(fmt).join("  ")}</span>
-              </button>
-            ))}
-            <button onClick={() => setS({ ...s, set: "custom", custom })} aria-pressed={s.set === "custom"}
-              className={`rounded-2xl border-2 p-3 text-left sm:col-span-2 ${s.set === "custom" ? "border-primary bg-muted" : "border-input"}`}>
-              <span className="font-extrabold">{tx("✏️ Custom (your own points)", "✏️ 自訂（自己設定分數）")}</span>
-              <span className="block text-sm text-muted-foreground">{custom.map(fmt).join("  ")}</span>
-            </button>
-          </div>
-          {s.set === "custom" && (
-            <div className="mt-3">
-              <p className="text-sm text-muted-foreground">{tx("Each box is one space on the wheel. Use minus numbers to take points away.", "每一格就是轉盤上的一格，輸入負數就是扣分。")}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {custom.map((v, i) => (
-                  <div key={i} className="flex items-center gap-1 rounded-xl bg-background p-1">
-                    <input type="number" inputMode="numeric" value={Number.isNaN(v) ? "" : v} min={-999} max={999}
-                      aria-label={tx(`Space ${i + 1} points`, `第 ${i + 1} 格分數`)}
-                      onChange={(e) => setCustom(custom.map((x, j) => (j === i ? Math.max(-999, Math.min(999, Math.trunc(e.target.valueAsNumber))) : x)))}
-                      className="w-16 rounded-lg border-2 border-input bg-background px-2 py-1 text-center font-bold outline-hidden focus:border-primary" />
-                    <button onClick={() => setCustom(custom.filter((_, j) => j !== i))} disabled={custom.length <= 2}
-                      aria-label={tx("Remove space", "刪除這格")} className="rounded-lg p-1 text-muted-foreground hover:bg-muted disabled:opacity-30"><Minus className="h-4 w-4" /></button>
-                  </div>
-                ))}
-                <Button variant="outline" size="sm" className="gap-1 rounded-xl font-bold" disabled={custom.length >= 12}
-                  onClick={() => setCustom([...custom, 1])}><Plus className="h-4 w-4" />{tx("Add space", "新增一格")}</Button>
-              </div>
-            </div>
-          )}
+        <div className="space-y-3">
+          <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal py-4 text-left" onClick={() => openEditor("players")}>
+            <Users className="h-5 w-5 shrink-0" /><span className="min-w-0"><span className="block font-extrabold">{tx("Change players", "更換玩家")}</span><span className="block text-sm text-muted-foreground">{s.players.map((p) => `${p.icon} ${p.name}`).join(" · ")}</span></span><Pencil className="ml-auto h-4 w-4 shrink-0" />
+          </Button>
+          <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal py-4 text-left" onClick={() => openEditor("points")}>
+            <CircleGauge className="h-5 w-5 shrink-0" /><span className="min-w-0"><span className="block font-extrabold">{tx("Wheel points", "轉盤分數")}</span><span className="block text-sm text-muted-foreground">{values.map(fmt).join(" · ")}</span></span><Pencil className="ml-auto h-4 w-4 shrink-0" />
+          </Button>
         </div>
         <Button size="lg" className="btn-pop h-14 w-full text-lg font-extrabold" disabled={s.players.some((p) => !p.name.trim()) || (s.set === "custom" && custom.some((v) => Number.isNaN(v)))}
           onClick={() => setS({ ...s, phase: "play", turn: 0, history: [], players: s.players.map((p) => ({ ...p, name: p.name.trim(), score: 0 })) })}>
@@ -184,7 +137,7 @@ export function PointsWheel() {
         </ol>
         <div className="grid gap-2 sm:grid-cols-2">
           <Button className="btn-pop font-extrabold" onClick={() => setS({ ...s, phase: "play", turn: 0, history: [], players: s.players.map((p) => ({ ...p, score: 0 })) })}>{tx("Play again", "再玩一次")}</Button>
-          <Button variant="outline" className="font-bold" onClick={() => setS({ ...s, phase: "setup" })}>{tx("Change players", "更換玩家")}</Button>
+          <Button variant="outline" className="font-bold" onClick={() => openEditor("players")}>{tx("Change players", "更換玩家")}</Button>
         </div>
       </div>
     );
@@ -239,5 +192,110 @@ export function PointsWheel() {
         </div>
       </div>
     </div>
+  );
+  };
+
+  const editMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" className="shrink-0 gap-2 font-extrabold" disabled={spinning}>
+          <Pencil className="h-4 w-4" />{tx("Edit", "編輯")}<MoreHorizontal className="h-5 w-5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52 p-2">
+        <DropdownMenuItem className="cursor-pointer gap-3 py-3 font-bold" onSelect={() => openEditor("points")}><CircleGauge />{tx("Edit wheel points", "編輯轉盤分數")}</DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer gap-3 py-3 font-bold" onSelect={() => openEditor("players")}><Users />{tx("Change players", "更換玩家")}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  return (
+    <GameFrame tone="bg-mint/45" title={tx("Points Wheel", "分數轉盤")} subtitle="" actions={editMenu}>
+      {renderGame()}
+      <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) closeEditor(); }}>
+        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
+          <DialogHeader><DialogTitle className="flex items-center gap-2 pr-6 text-xl font-extrabold">{editor === "players" ? <Users className="h-5 w-5" /> : <CircleGauge className="h-5 w-5" />}{editor === "players" ? tx("Change players", "更換玩家") : tx("Edit wheel points", "編輯轉盤分數")}</DialogTitle></DialogHeader>
+          {editor === "players" ? <div className="space-y-3"><div className="grid gap-3 ">
+          {config.players.map((p, i) => (
+            <div key={i} className="rounded-3xl bg-card p-4 shadow-pop">
+              <div className="flex items-center gap-2">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl" style={{ background: p.color }}>{p.icon}</span>
+                <input value={p.name} maxLength={16} onChange={(e) => edit(i, { name: e.target.value })} aria-label={tx(`Player ${i + 1} name`, `玩家 ${i + 1} 名字`)}
+                  className="min-w-0 flex-1 rounded-xl border-2 border-input bg-background px-3 py-2 font-bold outline-hidden focus:border-primary" />
+                <Button variant="ghost" type="button" onClick={() => setDraft({ ...config, players: config.players.filter((_, j) => j !== i) })} disabled={config.players.length <= 2}
+                  aria-label={tx("Remove player", "移除玩家")} className="shrink-0 rounded-xl p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"><Minus className="h-5 w-5" /></Button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={tx("Character", "角色")}>
+                {ICONS.map((ic) => (
+                  <Button variant="ghost" type="button" key={ic} onClick={() => edit(i, { icon: ic })} aria-pressed={p.icon === ic}
+                    className={`h-8 w-8 p-0 rounded-full text-lg ${p.icon === ic ? "bg-muted ring-3 ring-primary" : "hover:bg-muted"}`}>{ic}</Button>
+                ))}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={tx("Colour", "顏色")}>
+                {COLORS.map((c, k) => (
+                  <Button variant="ghost" type="button" key={c} onClick={() => edit(i, { color: c })} aria-pressed={p.color === c} aria-label={tx(`Colour ${k + 1}`, `顏色 ${k + 1}`)}
+                    className={`h-7 w-7 p-0 rounded-full border-2 border-card ${p.color === c ? "ring-3 ring-foreground" : ""}`} style={{ background: c }} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <Button variant="outline" disabled={config.players.length >= 8} className="w-full gap-2 rounded-xl font-bold"
+          onClick={() => { const i = config.players.length; setDraft({ ...config, players: [...config.players, { name: tx(`Player ${i + 1}`, `玩家 ${i + 1}`), color: COLORS[i % COLORS.length] ?? "var(--peach)", icon: ICONS[i % ICONS.length] ?? "🐰", score: 0 }] }); }}>
+          <Plus className="h-4 w-4" />{tx("Add player", "新增玩家")}
+        </Button></div> : <div className="space-y-3">
+          <p className="text-sm font-bold">{tx("Wheel points", "轉盤分數")}</p>
+          <div className="mt-2 grid gap-2 ">
+            {(Object.keys(SETS) as (keyof typeof SETS)[]).map((k) => (
+              <Button variant="outline" type="button" key={k} onClick={() => setDraft({ ...config, set: k })} aria-pressed={config.set === k}
+                className={`h-auto w-full flex-col items-start whitespace-normal rounded-xl border-2 p-3 text-left ${config.set === k ? "border-primary bg-muted" : "border-input"}`}>
+                <span className="font-extrabold">{k === "happy" ? tx("😊 Happy (all plus)", "😊 開心版（全部加分）") : tx("🌶️ Spicy (with minus)", "🌶️ 刺激版（有扣分）")}</span>
+                <span className="block text-sm text-muted-foreground">{SETS[k].map(fmt).join("  ")}</span>
+              </Button>
+            ))}
+            <Button variant="outline" type="button" onClick={() => setDraft({ ...config, set: "custom", custom: draftCustom })} aria-pressed={config.set === "custom"}
+              className={`h-auto w-full flex-col items-start whitespace-normal rounded-xl border-2 p-3 text-left  ${config.set === "custom" ? "border-primary bg-muted" : "border-input"}`}>
+              <span className="font-extrabold">{tx("✏️ Custom (your own points)", "✏️ 自訂（自己設定分數）")}</span>
+              <span className="block text-sm text-muted-foreground">{draftCustom.map(fmt).join("  ")}</span>
+            </Button>
+          </div>
+          {config.set === "custom" && (
+            <div className="mt-3">
+
+              <div className="mt-2 grid gap-2">
+                {draftCustom.map((v, i) => (
+                  <div key={i} className="flex items-center gap-3 border-b border-border py-2">
+                    <label className="flex-1 text-sm font-bold" htmlFor={`points-space-${i}`}>{tx(`Space ${i + 1}`, `第 ${i + 1} 格`)}</label>
+                    <input id={`points-space-${i}`} type="number" inputMode="numeric" value={Number.isNaN(v) ? "" : v} min={-999} max={999}
+                      aria-label={tx(`Space ${i + 1} points`, `第 ${i + 1} 格分數`)}
+                      onChange={(e) => setCustom(draftCustom.map((x, j) => (j === i ? Math.max(-999, Math.min(999, Math.trunc(e.target.valueAsNumber))) : x)))}
+                      className="w-16 rounded-lg border-2 border-input bg-background px-2 py-1 text-center font-bold outline-hidden focus:border-primary" />
+                    <Button variant="outline" type="button" onClick={() => setCustom(draftCustom.filter((_, j) => j !== i))} disabled={draftCustom.length <= 2}
+                      aria-label={tx("Remove space", "刪除這格")} className="rounded-lg p-1 text-muted-foreground hover:bg-muted disabled:opacity-30"><Minus className="h-4 w-4" /></Button>
+                  </div>
+                ))}
+                <Button variant="outline" size="sm" className="gap-1 rounded-xl font-bold" disabled={draftCustom.length >= 12}
+                  onClick={() => setCustom([...draftCustom, 1])}><Plus className="h-4 w-4" />{tx("Add space", "新增一格")}</Button>
+              </div>
+            </div>
+          )}
+        </div>}
+          <div className="flex flex-col gap-2 border-t border-border pt-4">
+            <Button className="font-extrabold" disabled={editor === "players" ? config.players.some((p) => !p.name.trim()) : config.set === "custom" && draftCustom.some((v) => !Number.isFinite(v))}
+              onClick={() => {
+                if (editor === "points") {
+                  setS({ ...s, set: config.set, custom: draftCustom });
+                  setRotation(0); setLast(null);
+                } else {
+                  setS({ ...s, players: config.players.map((p) => ({ ...p, name: p.name.trim(), score: 0 })), turn: 0, history: [], phase: s.phase === "setup" ? "setup" : "play" });
+                  setRotation(0); setLast(null);
+                }
+                closeEditor();
+              }}>{editor === "players" && s.phase !== "setup" ? tx("Save players & start new game", "儲存玩家並開始新遊戲") : tx("Save changes", "儲存變更")}</Button>
+            <Button variant="outline" onClick={closeEditor}>{tx("Cancel", "取消")}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </GameFrame>
   );
 }
