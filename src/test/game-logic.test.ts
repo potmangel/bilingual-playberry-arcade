@@ -30,7 +30,7 @@ describe("share links", () => {
   });
 });
 
-import { applySpin, rankPlayers } from "@/lib/game-logic";
+import { applySpin, rankPlayers, berryMood } from "@/lib/game-logic";
 describe("points wheel", () => {
   const ps = [{ name: "A", color: "", icon: "", score: 0 }, { name: "B", color: "", icon: "", score: 0 }];
   it("adds points (negative too) and passes the turn", () => {
@@ -44,5 +44,25 @@ describe("points wheel", () => {
   it("ranks by score with shared places for ties", () => {
     const r = rankPlayers([{ ...ps[0]!, score: 2 }, { ...ps[1]!, score: 7 }, { name: "C", color: "", icon: "", score: 2 }]);
     expect(r.map((x) => [x.player.score, x.place])).toEqual([[7, 1], [2, 2], [2, 2]]);
+  });
+});
+
+describe("strawberry character reactions", () => {
+  it("smiles for positive points and celebrates more for bigger gains", () => {
+    expect(berryMood(1)).toBe("happy");
+    expect(berryMood(3)).toBe("happy");
+    expect(berryMood(5)).toBe("joyful");
+    expect(berryMood(10)).toBe("joyful");
+  });
+  it("looks sad for negative points and cries for bigger losses", () => {
+    expect(berryMood(-1)).toBe("sad");
+    expect(berryMood(-3)).toBe("sad");
+    expect(berryMood(-5)).toBe("crying");
+    expect(berryMood(-10)).toBe("crying");
+  });
+  it("waits for zero and visibly pushes the wheel while spinning", () => {
+    expect(berryMood(null)).toBe("waiting");
+    expect(berryMood(0)).toBe("waiting");
+    expect(berryMood(10, true)).toBe("spinning");
   });
 });

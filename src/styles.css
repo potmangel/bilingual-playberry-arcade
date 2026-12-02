@@ -157,3 +157,60 @@
 @utility animate-drop { animation: drop 0.6s ease-out both; }
 @utility animate-float { animation: float 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .animate-float, .animate-wobble { animation: none; } }
+
+/* Points Wheel: the artwork is the stage, not a framed preview. */
+:root {
+  --farm-panel: color-mix(in oklch, var(--card) 94%, transparent);
+  --farm-rim: color-mix(in oklch, var(--berry) 48%, var(--peach));
+  --farm-shadow: 0 8px 0 color-mix(in oklch, var(--berry) 15%, transparent), 0 18px 36px color-mix(in oklch, var(--foreground) 12%, transparent);
+  --farm-ground-shadow: color-mix(in oklch, var(--mint-deep) 24%, transparent);
+}
+.farm-scene { position: relative; isolation: isolate; min-height: calc(100svh - 4rem); overflow: hidden; background: var(--mint); }
+.farm-backdrop { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.farm-content { position: relative; max-width: 1100px; margin-inline: auto; padding: 24px 32px 72px; }
+.farm-heading { text-shadow: 0 2px 0 var(--card); }
+.farm-surface { background: var(--farm-panel); box-shadow: var(--shadow-soft); }
+.farm-stage { position: relative; width: 100%; min-height: 460px; padding: 24px 16px 80px 70px; }
+.farm-wheel { width: 100%; max-width: 370px; margin-inline: auto; position: relative; filter: drop-shadow(0 8px 0 var(--farm-ground-shadow)); }
+.farm-wheel svg { overflow: visible; }
+.farm-mascot { position: relative; aspect-ratio: 1; width: 100%; }
+.farm-mascot img { width: 100%; height: 100%; object-fit: contain; animation: berry-breathe 3.5s ease-in-out infinite; transform-origin: 50% 80%; }
+.farm-mascot::after { content: ""; position: absolute; bottom: 6%; left: 25%; width: 50%; height: 6%; border-radius: 50%; background: var(--farm-ground-shadow); z-index: -1; }
+.farm-stage .farm-mascot { position: absolute; width: 230px; left: -12px; bottom: 8px; z-index: 2; }
+.farm-mascot[data-mood="spinning"] { animation: berry-push 1s ease-in-out infinite; }
+.farm-mascot[data-mood="joyful"] img { animation: berry-hop .7s ease-in-out 4, berry-breathe 3.5s ease-in-out 2.8s infinite; }
+.farm-mascot[data-mood="happy"] img { animation: berry-happy 1s ease-in-out 2, berry-breathe 3.5s ease-in-out 2s infinite; }
+.farm-mascot[data-mood="crying"] img { animation: berry-sob .45s ease-in-out 6, berry-breathe 3.5s ease-in-out 2.7s infinite; }
+.farm-mascot[data-mood="sad"] img { transform: rotate(-5deg); }
+.farm-decor { position: absolute; pointer-events: none; z-index: -1; }
+.farm-leaf { color: var(--mint-deep); width: 32px; height: 32px; animation: farm-leaf-drift 9s ease-in-out infinite; }
+.farm-leaf-one { left: 7%; top: 30%; }
+.farm-leaf-two { right: 10%; top: 42%; animation-delay: -4s; }
+.farm-leaf-three { left: 43%; bottom: 8%; animation-delay: -6s; }
+.farm-shine { color: var(--card); width: 24px; height: 24px; animation: farm-twinkle 3s ease-in-out infinite; }
+.farm-shine-one { left: 8%; bottom: 8%; }
+.farm-shine-two { right: 12%; bottom: 14%; animation-delay: -1s; }
+.farm-shine-three { right: 4%; bottom: 4%; animation-delay: -2s; }
+.farm-score { display: block; font-size: 40px; line-height: 1.2; color: var(--berry); }
+.farm-score[data-negative="true"] { color: var(--sky-deep); }
+.farm-result { min-height: 124px; }
+.farm-setup-mascot { max-width: 350px; margin-inline: auto; }
+@keyframes berry-breathe { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes berry-push { 0%,100% { transform: translateX(0) rotate(-6deg); } 45% { transform: translateX(26px) rotate(8deg); } }
+@keyframes berry-hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-22px) rotate(5deg); } }
+@keyframes berry-happy { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-8px); } }
+@keyframes berry-sob { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(3px); } }
+@keyframes farm-leaf-drift { 0%,100% { transform: translate(0,0) rotate(-20deg); } 50% { transform: translate(22px,16px) rotate(35deg); } }
+@keyframes farm-twinkle { 0%,100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+.farm-scene[data-motion="false"] *, .farm-scene[data-motion="false"] *::after { animation-play-state: paused !important; }
+@media (max-width: 767px) {
+  .farm-content { padding: 16px 18px 56px; }
+  .farm-stage { min-height: 340px; padding: 16px 0 60px 30px; }
+  .farm-wheel { max-width: 270px; }
+  .farm-stage .farm-mascot { width: 160px; left: -14px; bottom: 0; }
+  .farm-setup-mascot { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .farm-scene *, .farm-scene *::after { animation: none !important; }
+  .farm-wheel g { transition: none !important; }
+}

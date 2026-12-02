@@ -87,3 +87,14 @@ export function rankPlayers(players: ScorePlayer[]): { player: ScorePlayer; plac
   const sorted = [...players].sort((a, b) => b.score - a.score);
   return sorted.map((player) => ({ player, place: sorted.findIndex((p) => p.score === player.score) + 1 }));
 }
+
+export type BerryMood = "waiting" | "happy" | "joyful" | "sad" | "crying" | "spinning";
+
+/** Visual reaction only: scoring remains unchanged. Five points marks a big result. */
+export function berryMood(points: number | null, spinning = false): BerryMood {
+  if (spinning) return "spinning";
+  if (points === null || points === 0) return "waiting";
+  if (points >= 5) return "joyful";
+  if (points > 0) return "happy";
+  return points <= -5 ? "crying" : "sad";
+}
