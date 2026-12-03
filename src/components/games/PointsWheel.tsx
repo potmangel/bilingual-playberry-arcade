@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge, Leaf, Sparkles, Pause, Play, ArrowLeft } from "lucide-react";
+import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge, Leaf, Sparkles, Pause, Play, ArrowLeft, Palette, Check } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import farm from "@/assets/strawberry-farm.asset.json";
 import { BerryCharacter } from "./BerryCharacter";
@@ -20,7 +20,12 @@ const KEY = "playberry.pointswheel";
 
 type Phase = "setup" | "play" | "end";
 type SetKey = keyof typeof SETS | "custom";
-type Saved = { phase: Phase; players: ScorePlayer[]; turn: number; set: SetKey; custom?: number[]; history: { i: number; pts: number }[] };
+type ThemeKey = "classic" | "strawberry";
+const THEMES: { id: ThemeKey; icon: string; en: string; zh: string }[] = [
+  { id: "classic", icon: "🎨", en: "Playberry Classic", zh: "Playberry 經典" },
+  { id: "strawberry", icon: "🍓", en: "Strawberry Farm", zh: "草莓農場" },
+];
+type Saved = { phase: Phase; players: ScorePlayer[]; turn: number; set: SetKey; theme?: ThemeKey; custom?: number[]; history: { i: number; pts: number }[] };
 
 const fmt = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -30,6 +35,7 @@ export function PointsWheel() {
   const [editor, setEditor] = useState<"players" | "points" | null>(null);
   const [draft, setDraft] = useState<Saved | null>(null);
   const [motion, setMotion] = useState(true);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -60,6 +66,8 @@ export function PointsWheel() {
   }, [s, loaded]);
 
   const custom = s.custom ?? [1, 2, 3, -1];
+  const theme = s.theme === "strawberry" ? "strawberry" : "classic";
+  const themeInfo = THEMES.find((item) => item.id === theme) ?? THEMES[0];
   const values: readonly number[] = s.set === "custom" ? custom : SETS[s.set];
   const config = draft ?? s;
   const draftCustom = config.custom ?? [1, 2, 3, -1];
@@ -132,7 +140,7 @@ export function PointsWheel() {
     const ranks = rankPlayers(s.players);
     return (
       <div className="mx-auto max-w-md space-y-4 text-center">
-        <div className="mx-auto w-40"><BerryCharacter mood="joyful" /></div>
+        <div className="farm-end-mascot mx-auto"><BerryCharacter mood="joyful" /></div>
         <Trophy className="mx-auto h-10 w-10 text-berry" />
         <h2 className="text-2xl font-extrabold">{tx("Final scores", "最終分數")}</h2>
         <ol className="space-y-2">
@@ -154,19 +162,21 @@ export function PointsWheel() {
   }
 
   return (
-    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_19rem]">
+    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="farm-stage">
       <div className="farm-wheel">
-        <div className="absolute left-1/2 top-[-6px] z-10 -translate-x-1/2 border-x-[16px] border-t-[28px] border-x-transparent border-t-foreground" aria-hidden="true" />
+        <div className="farm-pointer" aria-hidden="true">{theme === "strawberry" ? "🍓" : "▼"}</div>
         <svg viewBox="0 0 300 300" className="w-full drop-shadow-xl" role="img" aria-label={tx("Points wheel", "分數轉盤")}>
           <circle cx="150" cy="150" r="157" fill="var(--farm-rim)" stroke="var(--card)" strokeWidth="4" />
           <circle cx="150" cy="150" r="149" fill="var(--card)" />
+          {Array.from({ length: 24 }, (_, i) => <circle key={i} cx={150 + 153 * Math.cos(i * Math.PI / 12)} cy={150 + 153 * Math.sin(i * Math.PI / 12)} r="2" fill="var(--butter)" />)}
           <g style={{ transform: `rotate(${rotation}deg)`, transformOrigin: "150px 150px", transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(0.15,0.85,0.2,1)` : "none" }}>
             {values.map((v, i) => (
               <g key={i}>
-                <path d={path(i)} fill={v < 0 ? "var(--muted)" : COLORS[i % 5]} stroke="var(--card)" strokeWidth="2" />
+                <path d={path(i)} fill={theme === "strawberry" ? `var(--wheel-slice-${i % 4})` : v < 0 ? "var(--muted)" : COLORS[i % 5]} stroke="var(--card)" strokeWidth="2" />
                 <text x="150" y="150" transform={`rotate(${i * seg + seg / 2 - 90} 150 150) translate(95 0)`} textAnchor="middle" dominantBaseline="middle"
                   className="fill-foreground font-display font-extrabold" fontSize={n > 10 ? 15 : n > 8 ? 18 : 22}>{fmt(v)}</text>
+                {theme === "strawberry" && <text x="150" y="150" transform={`rotate(${i * seg + seg / 2 - 90} 150 150) translate(58 0)`} textAnchor="middle" dominantBaseline="middle" fontSize={n > 8 ? 12 : 16} aria-hidden="true">🍓</text>}
               </g>
             ))}
           </g>
@@ -224,25 +234,40 @@ export function PointsWheel() {
   );
 
   return (
-    <main className="farm-scene" data-motion={motion}>
-      <img src={farm.url} alt="" className="farm-backdrop" fetchPriority="high" />
+    <main className="farm-scene" data-motion={motion} data-theme={theme}>
+      {theme === "strawberry" && <img src={farm.url} alt="" className="farm-backdrop" fetchPriority="high" />}
+      {theme === "strawberry" && <>
       <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-one" />
       <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-two" />
       <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-three" />
       <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-one" />
       <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-two" />
       <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-three" />
+      </>}
       <div className="farm-content">
         <Link to="/play" className="inline-flex items-center gap-2 rounded-full bg-card/90 px-3 py-2 text-sm font-bold"><ArrowLeft className="h-4 w-4" />{tx("All games", "所有遊戲")}</Link>
-        <header className="mb-6 mt-5 flex items-start justify-between gap-3">
-          <div className="min-w-0"><p className="farm-heading mb-1 text-sm font-extrabold text-berry">{tx("STRAWBERRY FARM", "草莓農場")}</p><h1 className="farm-heading text-3xl font-extrabold sm:text-4xl">{tx("Points Wheel", "分數轉盤")}</h1></div>
-          <div className="flex shrink-0 items-center gap-2">
+        <header className="mb-6 mt-5 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0"><p className="farm-heading mb-1 text-sm font-extrabold text-berry">{themeInfo ? `${themeInfo.icon} ${tx(themeInfo.en, themeInfo.zh)}` : "Playberry"}</p><h1 className="farm-heading text-3xl font-extrabold sm:text-4xl">{tx("Points Wheel", "分數轉盤")}</h1></div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button variant="outline" className="gap-2 font-extrabold" disabled={spinning} onClick={() => setThemeOpen(true)}><Palette className="h-4 w-4" />{tx("Theme", "主題")}</Button>
             <Button variant="outline" size="icon" title={motion ? tx("Pause animations", "暫停動畫") : tx("Play animations", "播放動畫")} aria-label={motion ? tx("Pause animations", "暫停動畫") : tx("Play animations", "播放動畫")} onClick={() => setMotion(!motion)}>{motion ? <Pause /> : <Play />}</Button>
             {editMenu}
           </div>
         </header>
         {renderGame()}
       </div>
+      <Dialog open={themeOpen} onOpenChange={setThemeOpen}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-lg">
+          <DialogHeader><DialogTitle className="flex items-center gap-2 text-xl font-extrabold"><Palette className="h-5 w-5" />{tx("Choose a theme", "選擇主題")}</DialogTitle></DialogHeader>
+          <div className="grid gap-3">
+            {THEMES.map((item) => <Button key={item.id} variant="outline" aria-pressed={theme === item.id} className="theme-option h-auto w-full justify-start gap-4 overflow-hidden whitespace-normal p-3 text-left" onClick={() => { setS((current) => ({ ...current, theme: item.id })); setThemeOpen(false); }}>
+              {item.id === "strawberry" ? <img src={farm.url} alt="" className="theme-thumbnail" /> : <span className="theme-thumbnail theme-classic-preview" aria-hidden="true">🎨</span>}
+              <span className="flex-1 font-extrabold">{item.icon} {tx(item.en, item.zh)}</span>
+              {theme === item.id && <Check className="h-5 w-5 shrink-0 text-primary" />}
+            </Button>)}
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) closeEditor(); }}>
         <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
           <DialogHeader><DialogTitle className="flex items-center gap-2 pr-6 text-xl font-extrabold">{editor === "players" ? <Users className="h-5 w-5" /> : <CircleGauge className="h-5 w-5" />}{editor === "players" ? tx("Change players", "更換玩家") : tx("Edit wheel points", "編輯轉盤分數")}</DialogTitle></DialogHeader>

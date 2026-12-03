@@ -165,18 +165,30 @@
   --farm-shadow: 0 8px 0 color-mix(in oklch, var(--berry) 15%, transparent), 0 18px 36px color-mix(in oklch, var(--foreground) 12%, transparent);
   --farm-ground-shadow: color-mix(in oklch, var(--mint-deep) 24%, transparent);
 }
-.farm-scene { position: relative; isolation: isolate; min-height: calc(100svh - 4rem); overflow: hidden; background: var(--mint); }
+.farm-scene { position: relative; isolation: isolate; min-height: calc(100svh - 4rem); overflow: hidden; background: var(--background); }
+.farm-scene[data-theme="classic"] { --farm-rim: var(--lavender-deep); }
+.farm-scene[data-theme="strawberry"] {
+  background: var(--mint);
+  --wheel-slice-0: color-mix(in oklch, var(--berry) 35%, var(--card));
+  --wheel-slice-1: color-mix(in oklch, var(--mint) 65%, var(--card));
+  --wheel-slice-2: color-mix(in oklch, var(--peach) 65%, var(--card));
+  --wheel-slice-3: color-mix(in oklch, var(--butter) 55%, var(--card));
+}
+.theme-thumbnail { width: 96px; height: 70px; flex-shrink: 0; object-fit: cover; border-radius: var(--radius-sm); }
+.theme-classic-preview { display: grid; place-items: center; background: var(--lavender); font-size: 32px; }
+.theme-option[aria-pressed="true"] { border-color: var(--primary); background: var(--muted); }
 .farm-backdrop { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .farm-content { position: relative; max-width: 1100px; margin-inline: auto; padding: 24px 32px 72px; }
 .farm-heading { text-shadow: 0 2px 0 var(--card); }
 .farm-surface { background: var(--farm-panel); box-shadow: var(--shadow-soft); }
-.farm-stage { position: relative; width: 100%; min-height: 460px; padding: 24px 16px 80px 70px; }
-.farm-wheel { width: 100%; max-width: 370px; margin-inline: auto; position: relative; filter: drop-shadow(0 8px 0 var(--farm-ground-shadow)); }
+.farm-stage { position: relative; width: 100%; min-height: 590px; padding: 24px 12px 210px 55px; }
+.farm-wheel { width: 100%; max-width: 370px; margin-left: auto; position: relative; filter: drop-shadow(0 8px 0 var(--farm-ground-shadow)); }
+.farm-pointer { position: absolute; left: 50%; top: -20px; z-index: 10; transform: translateX(-50%); font-size: 32px; line-height: 1; color: var(--farm-rim); }
 .farm-wheel svg { overflow: visible; }
 .farm-mascot { position: relative; aspect-ratio: 1; width: 100%; }
 .farm-mascot img { width: 100%; height: 100%; object-fit: contain; animation: berry-breathe 3.5s ease-in-out infinite; transform-origin: 50% 80%; }
 .farm-mascot::after { content: ""; position: absolute; bottom: 6%; left: 25%; width: 50%; height: 6%; border-radius: 50%; background: var(--farm-ground-shadow); z-index: -1; }
-.farm-stage .farm-mascot { position: absolute; width: 230px; left: -12px; bottom: 8px; z-index: 2; }
+.farm-stage .farm-mascot { position: absolute; width: min(72%, 350px); left: -28px; bottom: 0; z-index: 2; }
 .farm-mascot[data-mood="spinning"] { animation: berry-push 1s ease-in-out infinite; }
 .farm-mascot[data-mood="joyful"] img { animation: berry-hop .7s ease-in-out 4, berry-breathe 3.5s ease-in-out 2.8s infinite; }
 .farm-mascot[data-mood="happy"] img { animation: berry-happy 1s ease-in-out 2, berry-breathe 3.5s ease-in-out 2s infinite; }
@@ -194,8 +206,9 @@
 .farm-score { display: block; font-size: 40px; line-height: 1.2; color: var(--berry); }
 .farm-score[data-negative="true"] { color: var(--sky-deep); }
 .farm-result { min-height: 124px; }
-.farm-setup-mascot { max-width: 350px; margin-inline: auto; }
-@keyframes berry-breathe { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+.farm-setup-mascot { width: 100%; max-width: 440px; margin-inline: auto; }
+.farm-end-mascot { width: 260px; max-width: 100%; }
+@keyframes berry-breathe { 0%,100% { transform: translateY(0) rotate(-2deg) scale(1); } 50% { transform: translateY(-9px) rotate(2deg) scale(1.025); } }
 @keyframes berry-push { 0%,100% { transform: translateX(0) rotate(-6deg); } 45% { transform: translateX(26px) rotate(8deg); } }
 @keyframes berry-hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-22px) rotate(5deg); } }
 @keyframes berry-happy { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-8px); } }
@@ -205,10 +218,10 @@
 .farm-scene[data-motion="false"] *, .farm-scene[data-motion="false"] *::after { animation-play-state: paused !important; }
 @media (max-width: 767px) {
   .farm-content { padding: 16px 18px 56px; }
-  .farm-stage { min-height: 340px; padding: 16px 0 60px 30px; }
-  .farm-wheel { max-width: 270px; }
-  .farm-stage .farm-mascot { width: 160px; left: -14px; bottom: 0; }
-  .farm-setup-mascot { max-width: 220px; }
+  .farm-stage { min-height: 475px; padding: 24px 8px 175px 38px; }
+  .farm-wheel { max-width: 280px; }
+  .farm-stage .farm-mascot { width: min(76%, 270px); left: -20px; bottom: 0; }
+  .farm-setup-mascot { max-width: 320px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .farm-scene *, .farm-scene *::after { animation: none !important; }

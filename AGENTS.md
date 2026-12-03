@@ -38,3 +38,4 @@ use the editor.
 - Points Wheel (`/play/points`) keeps its in-progress game in localStorage (`playberry.pointswheel`) so scores survive a reload; scoring rules (`applySpin`, `rankPlayers`) live in game-logic.ts with tests.
 
 - Points Wheel owns its illustrated farm stage and editor dialogs; BerryCharacter maps visual-only game moods to the final uploaded pose assets, keeping scoring independent of presentation.
+- Points Wheel themes are presentation-only presets selected separately from game editors; scope their CSS tokens to the scene so theme changes never reset scores or affect other games.
