@@ -37,4 +37,4 @@ use the editor.
 - Brand colors are tokens (peach, sky, lavender, butter, mint + -deep variants) in `src/styles.css`; never hard-code colors.
 - Points Wheel (`/play/points`) keeps its in-progress game in localStorage (`playberry.pointswheel`) so scores survive a reload; scoring rules (`applySpin`, `rankPlayers`) live in game-logic.ts with tests.
 
-- Points Wheel owns its frame and editor dialogs; the shared frame accepts optional header actions so game-specific menus stay with their game.
+- Points Wheel owns its illustrated farm stage and editor dialogs; BerryCharacter maps visual-only game moods to the final uploaded pose assets, keeping scoring independent of presentation.

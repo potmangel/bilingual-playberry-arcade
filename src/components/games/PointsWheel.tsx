@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge } from "lucide-react";
-import { GameFrame } from "@/components/GameFrame";
+import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge, Leaf, Sparkles, Pause, Play, ArrowLeft } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import farm from "@/assets/strawberry-farm.asset.json";
+import { BerryCharacter } from "./BerryCharacter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { applySpin, rankPlayers, wheelTargetRotation, type ScorePlayer } from "@/lib/game-logic";
+import { applySpin, rankPlayers, berryMood, wheelTargetRotation, type ScorePlayer } from "@/lib/game-logic";
 
 const COLORS = ["var(--peach)", "var(--sky)", "var(--lavender)", "var(--butter)", "var(--mint)", "var(--peach-deep)", "var(--sky-deep)", "var(--lavender-deep)"];
 const ICONS = ["🐰", "🐻", "🐱", "🐶", "🦊", "🐼", "🐸", "🐧", "🦄", "🐥"];
@@ -27,6 +29,7 @@ export function PointsWheel() {
   const [s, setS] = useState<Saved>({ phase: "setup", players: [], turn: 0, set: "spicy", history: [] });
   const [editor, setEditor] = useState<"players" | "points" | null>(null);
   const [draft, setDraft] = useState<Saved | null>(null);
+  const [motion, setMotion] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -35,6 +38,8 @@ export function PointsWheel() {
 
   const defaults = (): ScorePlayer[] =>
     [0, 1, 2, 3].map((i) => ({ name: tx(`Player ${i + 1}`, `玩家 ${i + 1}`), color: COLORS[i] ?? "var(--peach)", icon: ICONS[i] ?? "🐰", score: 0 }));
+
+  useEffect(() => { setMotion(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
 
   // Restore an unfinished game on this device after hydration.
   useEffect(() => {
@@ -99,10 +104,13 @@ export function PointsWheel() {
 
   if (!loaded) return <div className="min-h-64" />;
 
+  const mood = berryMood(last?.pts ?? null, spinning);
   const renderGame = () => {
   if (s.phase === "setup") {
     return (
-      <div className="space-y-5">
+      <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="farm-setup-mascot"><BerryCharacter mood="waiting" /></div>
+        <div className="space-y-5">
         <div className="space-y-3">
           <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal py-4 text-left" onClick={() => openEditor("players")}>
             <Users className="h-5 w-5 shrink-0" /><span className="min-w-0"><span className="block font-extrabold">{tx("Change players", "更換玩家")}</span><span className="block text-sm text-muted-foreground">{s.players.map((p) => `${p.icon} ${p.name}`).join(" · ")}</span></span><Pencil className="ml-auto h-4 w-4 shrink-0" />
@@ -111,10 +119,11 @@ export function PointsWheel() {
             <CircleGauge className="h-5 w-5 shrink-0" /><span className="min-w-0"><span className="block font-extrabold">{tx("Wheel points", "轉盤分數")}</span><span className="block text-sm text-muted-foreground">{values.map(fmt).join(" · ")}</span></span><Pencil className="ml-auto h-4 w-4 shrink-0" />
           </Button>
         </div>
-        <Button size="lg" className="btn-pop h-14 w-full text-lg font-extrabold" disabled={s.players.some((p) => !p.name.trim()) || (s.set === "custom" && custom.some((v) => Number.isNaN(v)))}
+        <Button size="lg" className="btn-pop h-14 w-full whitespace-normal px-4 text-lg font-extrabold" disabled={s.players.some((p) => !p.name.trim()) || (s.set === "custom" && custom.some((v) => Number.isNaN(v)))}
           onClick={() => setS({ ...s, phase: "play", turn: 0, history: [], players: s.players.map((p) => ({ ...p, name: p.name.trim(), score: 0 })) })}>
           {tx("Start game!", "開始遊戲！")}
         </Button>
+        </div>
       </div>
     );
   }
@@ -123,7 +132,8 @@ export function PointsWheel() {
     const ranks = rankPlayers(s.players);
     return (
       <div className="mx-auto max-w-md space-y-4 text-center">
-        <Trophy className="mx-auto h-14 w-14 text-primary" />
+        <div className="mx-auto w-40"><BerryCharacter mood="joyful" /></div>
+        <Trophy className="mx-auto h-10 w-10 text-berry" />
         <h2 className="text-2xl font-extrabold">{tx("Final scores", "最終分數")}</h2>
         <ol className="space-y-2">
           {ranks.map(({ player, place }, i) => (
@@ -144,10 +154,12 @@ export function PointsWheel() {
   }
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="relative mx-auto w-full max-w-[24rem]">
+    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="farm-stage">
+      <div className="farm-wheel">
         <div className="absolute left-1/2 top-[-6px] z-10 -translate-x-1/2 border-x-[16px] border-t-[28px] border-x-transparent border-t-foreground" aria-hidden="true" />
         <svg viewBox="0 0 300 300" className="w-full drop-shadow-xl" role="img" aria-label={tx("Points wheel", "分數轉盤")}>
+          <circle cx="150" cy="150" r="157" fill="var(--farm-rim)" stroke="var(--card)" strokeWidth="4" />
           <circle cx="150" cy="150" r="149" fill="var(--card)" />
           <g style={{ transform: `rotate(${rotation}deg)`, transformOrigin: "150px 150px", transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(0.15,0.85,0.2,1)` : "none" }}>
             {values.map((v, i) => (
@@ -162,30 +174,32 @@ export function PointsWheel() {
           <text x="150" y="152" textAnchor="middle" dominantBaseline="middle" fontSize="24">{cur?.icon}</text>
         </svg>
       </div>
+        <BerryCharacter mood={mood} />
+      </div>
       <div className="space-y-3">
-        <div className="rounded-3xl bg-card p-4 text-center shadow-pop" aria-live="polite">
+        <div className="farm-surface farm-result rounded-3xl p-4 text-center" aria-live="polite">
           <p className="text-sm font-bold text-muted-foreground">{spinning ? tx("Spinning…", "轉呀轉…") : last ? tx(`${last.name} got`, `${last.name} 得到`) : tx("Next up", "輪到")}</p>
-          <p className="font-display text-2xl font-extrabold">
+          <p className="farm-score font-display font-extrabold" data-negative={last !== null && last.pts < 0}>
             {spinning ? "🎡" : last ? `${fmt(last.pts)} ${last.pts < 0 ? "😵" : "🎉"}` : `${cur?.icon} ${cur?.name}`}
           </p>
           {last && !spinning && <p className="text-sm font-bold">{tx(`Next: ${cur?.name}`, `下一位：${cur?.name}`)}</p>}
         </div>
-        <Button size="lg" onClick={spin} disabled={spinning} className="btn-pop h-14 w-full text-lg font-extrabold">
+        <Button size="lg" onClick={spin} disabled={spinning} className="btn-pop h-14 w-full whitespace-normal px-4 text-lg font-extrabold">
           {tx(`Spin, ${cur?.name}!`, `${cur?.name}，轉一下！`)}
         </Button>
         <ul className="space-y-2" aria-label={tx("Scoreboard", "計分板")}>
           {s.players.map((p, i) => (
             <li key={i}>
-              <button onClick={() => { if (!spinning) { setS({ ...s, turn: i }); setLast(null); } }} disabled={spinning} aria-pressed={i === s.turn}
-                className={`flex w-full items-center gap-2 rounded-2xl bg-card p-2 pr-3 text-left hover:bg-muted ${i === s.turn ? "ring-3 ring-primary" : ""}`}>
+              <Button variant="ghost" onClick={() => { if (!spinning) { setS({ ...s, turn: i }); setLast(null); } }} disabled={spinning} aria-pressed={i === s.turn}
+                className={`farm-surface flex h-auto w-full items-center gap-2 rounded-2xl p-2 pr-3 text-left hover:bg-muted ${i === s.turn ? "ring-3 ring-primary" : ""}`}>
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg" style={{ background: p.color }}>{p.icon}</span>
               <span className="min-w-0 flex-1 truncate font-bold">{p.name}</span>
               <span className={`font-display text-xl font-extrabold ${p.score < 0 ? "text-destructive" : ""}`}>{p.score}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
-        <p className="text-center text-xs text-muted-foreground">{tx("Tap a player to choose who spins next.", "點選玩家，就能換他轉下一次。")}</p>
+
         <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" className="gap-1 font-bold" onClick={undo} disabled={spinning || s.history.length === 0}><RotateCcw className="h-4 w-4" />{tx("Undo", "復原")}</Button>
           <Button variant="secondary" className="font-bold" disabled={spinning} onClick={() => setS({ ...s, phase: "end" })}>{tx("End game", "結束遊戲")}</Button>
@@ -210,8 +224,25 @@ export function PointsWheel() {
   );
 
   return (
-    <GameFrame tone="bg-mint/45" title={tx("Points Wheel", "分數轉盤")} subtitle="" actions={editMenu}>
-      {renderGame()}
+    <main className="farm-scene" data-motion={motion}>
+      <img src={farm.url} alt="" className="farm-backdrop" fetchPriority="high" />
+      <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-one" />
+      <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-two" />
+      <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-three" />
+      <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-one" />
+      <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-two" />
+      <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-three" />
+      <div className="farm-content">
+        <Link to="/play" className="inline-flex items-center gap-2 rounded-full bg-card/90 px-3 py-2 text-sm font-bold"><ArrowLeft className="h-4 w-4" />{tx("All games", "所有遊戲")}</Link>
+        <header className="mb-6 mt-5 flex items-start justify-between gap-3">
+          <div className="min-w-0"><p className="farm-heading mb-1 text-sm font-extrabold text-berry">{tx("STRAWBERRY FARM", "草莓農場")}</p><h1 className="farm-heading text-3xl font-extrabold sm:text-4xl">{tx("Points Wheel", "分數轉盤")}</h1></div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="outline" size="icon" title={motion ? tx("Pause animations", "暫停動畫") : tx("Play animations", "播放動畫")} aria-label={motion ? tx("Pause animations", "暫停動畫") : tx("Play animations", "播放動畫")} onClick={() => setMotion(!motion)}>{motion ? <Pause /> : <Play />}</Button>
+            {editMenu}
+          </div>
+        </header>
+        {renderGame()}
+      </div>
       <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) closeEditor(); }}>
         <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
           <DialogHeader><DialogTitle className="flex items-center gap-2 pr-6 text-xl font-extrabold">{editor === "players" ? <Users className="h-5 w-5" /> : <CircleGauge className="h-5 w-5" />}{editor === "players" ? tx("Change players", "更換玩家") : tx("Edit wheel points", "編輯轉盤分數")}</DialogTitle></DialogHeader>
@@ -296,6 +327,6 @@ export function PointsWheel() {
           </div>
         </DialogContent>
       </Dialog>
-    </GameFrame>
+    </main>
   );
 }
