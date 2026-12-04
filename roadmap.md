@@ -8,3 +8,8 @@
 - [x] Enlarge the final character artwork and refine gentle movement.
 - [x] Add a separate top theme button with Classic and Strawberry Farm choices; match the wheel to the selected theme.
 - [x] Verify theme changes preserve the game, and check desktop and mobile play.
+
+# Illustrated wheel refinement
+- [x] Base the Strawberry Farm wheel on the supplied wooden, floral illustration with pale editable point spaces and no fruit or hearts inside.
+- [x] Enlarge the character on desktop only, allowing a little wheel overlap while preserving the phone size.
+- [x] Verify spinning, point editing and the desktop/mobile layout.

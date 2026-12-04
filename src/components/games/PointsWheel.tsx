@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge, Leaf, Sparkles, Pause, Play, ArrowLeft, Palette, Check } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import farm from "@/assets/strawberry-farm.asset.json";
+import wheelFrame from "@/assets/strawberry-wheel-frame.png.asset.json";
+import wheelPointer from "@/assets/strawberry-wheel-pointer.png.asset.json";
 import { BerryCharacter } from "./BerryCharacter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -164,25 +166,29 @@ export function PointsWheel() {
   return (
     <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="farm-stage">
-      <div className="farm-wheel">
-        <div className="farm-pointer" aria-hidden="true">{theme === "strawberry" ? "🍓" : "▼"}</div>
-        <svg viewBox="0 0 300 300" className="w-full drop-shadow-xl" role="img" aria-label={tx("Points wheel", "分數轉盤")}>
-          <circle cx="150" cy="150" r="157" fill="var(--farm-rim)" stroke="var(--card)" strokeWidth="4" />
-          <circle cx="150" cy="150" r="149" fill="var(--card)" />
-          {Array.from({ length: 24 }, (_, i) => <circle key={i} cx={150 + 153 * Math.cos(i * Math.PI / 12)} cy={150 + 153 * Math.sin(i * Math.PI / 12)} r="2" fill="var(--butter)" />)}
+      <div className={`farm-wheel ${theme === "strawberry" ? "farm-wheel-illustrated" : ""}`}>
+        {theme === "strawberry" && <img src={wheelFrame.url} alt="" className="farm-wheel-art" />}
+        {theme === "classic" && <div className="farm-pointer" aria-hidden="true">▼</div>}
+        <svg viewBox="0 0 300 300" preserveAspectRatio={theme === "strawberry" ? "none" : undefined} className={theme === "strawberry" ? "farm-wheel-spinner" : "w-full drop-shadow-xl"} role="img" aria-label={tx("Points wheel", "分數轉盤")}>
+          {theme === "classic" && <>
+            <circle cx="150" cy="150" r="157" fill="var(--farm-rim)" stroke="var(--card)" strokeWidth="4" />
+            <circle cx="150" cy="150" r="149" fill="var(--card)" />
+            {Array.from({ length: 24 }, (_, i) => <circle key={i} cx={150 + 153 * Math.cos(i * Math.PI / 12)} cy={150 + 153 * Math.sin(i * Math.PI / 12)} r="2" fill="var(--butter)" />)}
+          </>}
           <g style={{ transform: `rotate(${rotation}deg)`, transformOrigin: "150px 150px", transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(0.15,0.85,0.2,1)` : "none" }}>
             {values.map((v, i) => (
               <g key={i}>
-                <path d={path(i)} fill={theme === "strawberry" ? `var(--wheel-slice-${i % 4})` : v < 0 ? "var(--muted)" : COLORS[i % 5]} stroke="var(--card)" strokeWidth="2" />
+                <path d={path(i)} fill={theme === "strawberry" ? `var(--wheel-slice-${i % 2})` : v < 0 ? "var(--muted)" : COLORS[i % 5]} stroke={theme === "strawberry" ? "var(--wheel-divider)" : "var(--card)"} strokeWidth="2" />
                 <text x="150" y="150" transform={`rotate(${i * seg + seg / 2 - 90} 150 150) translate(95 0)`} textAnchor="middle" dominantBaseline="middle"
-                  className="fill-foreground font-display font-extrabold" fontSize={n > 10 ? 15 : n > 8 ? 18 : 22}>{fmt(v)}</text>
-                {theme === "strawberry" && <text x="150" y="150" transform={`rotate(${i * seg + seg / 2 - 90} 150 150) translate(58 0)`} textAnchor="middle" dominantBaseline="middle" fontSize={n > 8 ? 12 : 16} aria-hidden="true">🍓</text>}
+                  className="fill-foreground font-display font-extrabold" fontSize={n > 10 ? 15 : n > 8 ? 18 : 24}>{fmt(v)}</text>
               </g>
             ))}
           </g>
-          <circle cx="150" cy="150" r="26" fill={cur?.color ?? "var(--card)"} stroke="var(--card)" strokeWidth="4" />
+          <circle cx="150" cy="150" r={theme === "strawberry" ? 29 : 26} fill={theme === "strawberry" ? "var(--wheel-hub)" : cur?.color ?? "var(--card)"} stroke={theme === "strawberry" ? "var(--wheel-hub-edge)" : "var(--card)"} strokeWidth="4" />
+          {theme === "strawberry" && <path d="M132 139 Q150 125 168 139" fill="none" stroke="var(--card)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />}
           <text x="150" y="152" textAnchor="middle" dominantBaseline="middle" fontSize="24">{cur?.icon}</text>
         </svg>
+        {theme === "strawberry" && <img src={wheelPointer.url} alt="" className="farm-wheel-art farm-wheel-pointer-art" />}
       </div>
         <BerryCharacter mood={mood} />
       </div>
