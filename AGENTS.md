@@ -39,3 +39,4 @@ use the editor.
 
 - Points Wheel owns its illustrated farm stage and editor dialogs; BerryCharacter maps visual-only game moods to the final uploaded pose assets, keeping scoring independent of presentation.
 - Points Wheel themes are presentation-only presets selected separately from game editors; scope their CSS tokens to the scene so theme changes never reset scores or affect other games.
+- Illustrated wheels use a transparent opening and a stationary frame above the spinner; match spinner geometry to the source image opening so scores cannot cover the rim or pointer.

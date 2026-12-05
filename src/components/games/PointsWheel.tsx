@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge, Leaf, Sparkles, Pause, Play, ArrowLeft, Palette, Check } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import farm from "@/assets/strawberry-farm.asset.json";
-import wheelFrame from "@/assets/strawberry-wheel-frame.png.asset.json";
-import wheelPointer from "@/assets/strawberry-wheel-pointer.png.asset.json";
+import farm from "@/assets/strawberry-meadow.png.asset.json";
+import wheelFrame from "@/assets/strawberry-wheel-aligned.png.asset.json";
 import { BerryCharacter } from "./BerryCharacter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -167,7 +166,6 @@ export function PointsWheel() {
     <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="farm-stage">
       <div className={`farm-wheel ${theme === "strawberry" ? "farm-wheel-illustrated" : ""}`}>
-        {theme === "strawberry" && <img src={wheelFrame.url} alt="" className="farm-wheel-art" />}
         {theme === "classic" && <div className="farm-pointer" aria-hidden="true">▼</div>}
         <svg viewBox="0 0 300 300" preserveAspectRatio={theme === "strawberry" ? "none" : undefined} className={theme === "strawberry" ? "farm-wheel-spinner" : "w-full drop-shadow-xl"} role="img" aria-label={tx("Points wheel", "分數轉盤")}>
           {theme === "classic" && <>
@@ -188,7 +186,7 @@ export function PointsWheel() {
           {theme === "strawberry" && <path d="M132 139 Q150 125 168 139" fill="none" stroke="var(--card)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />}
           <text x="150" y="152" textAnchor="middle" dominantBaseline="middle" fontSize="24">{cur?.icon}</text>
         </svg>
-        {theme === "strawberry" && <img src={wheelPointer.url} alt="" className="farm-wheel-art farm-wheel-pointer-art" />}
+        {theme === "strawberry" && <img src={wheelFrame.url} alt="" className="farm-wheel-art" />}
       </div>
         <BerryCharacter mood={mood} />
       </div>

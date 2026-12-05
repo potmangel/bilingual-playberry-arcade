@@ -13,3 +13,8 @@
 - [x] Base the Strawberry Farm wheel on the supplied wooden, floral illustration with pale editable point spaces and no fruit or hearts inside.
 - [x] Enlarge the character on desktop only, allowing a little wheel overlap while preserving the phone size.
 - [x] Verify spinning, point editing and the desktop/mobile layout.
+
+# Farm background and wheel alignment
+- [x] Use the newly supplied strawberry meadow as the Strawberry Farm background.
+- [x] Align editable spinning scores inside the marked circle, with the illustrated frame and pointer above them.
+- [x] Verify desktop/mobile appearance and a complete spin.
