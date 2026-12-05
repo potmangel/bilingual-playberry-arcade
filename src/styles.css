@@ -165,7 +165,7 @@
   --farm-shadow: 0 8px 0 color-mix(in oklch, var(--berry) 15%, transparent), 0 18px 36px color-mix(in oklch, var(--foreground) 12%, transparent);
   --farm-ground-shadow: color-mix(in oklch, var(--mint-deep) 24%, transparent);
 }
-.farm-scene { position: relative; isolation: isolate; min-height: calc(100svh - 4rem); overflow: hidden; background: var(--background); }
+.farm-scene { --wheel-d: 460px; position: relative; isolation: isolate; min-height: calc(100svh - 4rem); overflow: hidden; background: var(--background); }
 .farm-scene[data-theme="classic"] { --farm-rim: var(--lavender-deep); }
 .farm-scene[data-theme="strawberry"] {
   background: var(--mint);
@@ -184,13 +184,13 @@
 .farm-content { position: relative; max-width: 1100px; margin-inline: auto; padding: 24px 32px 72px; }
 .farm-heading { text-shadow: 0 2px 0 var(--card); }
 .farm-surface { background: var(--farm-panel); box-shadow: var(--shadow-soft); }
-.farm-stage { position: relative; width: 100%; min-height: 660px; padding: 24px 12px 170px 55px; }
-.farm-wheel { width: 100%; max-width: 370px; margin-left: auto; position: relative; filter: drop-shadow(0 8px 0 var(--farm-ground-shadow)); }
-.farm-wheel-illustrated { max-width: 430px; aspect-ratio: 1; }
+.farm-stage { position: relative; width: 100%; min-height: 774px; padding: 24px 12px 20px 55px; display: flex; align-items: center; }
+.farm-wheel { width: 100%; max-width: calc(var(--wheel-d) * 0.9434); margin-left: auto; position: relative; filter: drop-shadow(0 8px 0 var(--farm-ground-shadow)); }
+.farm-wheel-illustrated { max-width: calc(var(--wheel-d) * 1.2278); aspect-ratio: 970 / 1254; }
 .farm-wheel-art { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 /* The supplied 1254px square frame has a 790px opening centered at (627, 572).
    Account for the spinner's 145px radius inside its 300px viewBox. */
-.farm-wheel-spinner { position: absolute; left: 17.4%; top: 13%; z-index: 1; width: 65.2%; height: 65.2%; overflow: hidden; }
+.farm-wheel-spinner { position: absolute; left: 7.95%; top: 13.05%; z-index: 1; width: 84.09%; height: 65.05%; overflow: hidden; }
 .farm-pointer { position: absolute; left: 50%; top: -20px; z-index: 10; transform: translateX(-50%); font-size: 32px; line-height: 1; color: var(--farm-rim); }
 .farm-wheel svg { overflow: visible; }
 .farm-mascot { position: relative; aspect-ratio: 1; width: 100%; }
@@ -225,13 +225,14 @@
 @keyframes farm-twinkle { 0%,100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
 .farm-scene[data-motion="false"] *, .farm-scene[data-motion="false"] *::after { animation-play-state: paused !important; }
 @media (min-width: 768px) {
-  .farm-stage .farm-mascot { width: min(88%, 460px); left: -54px; bottom: -16px; z-index: 3; }
+  .farm-stage .farm-mascot { width: min(56%, 260px); left: -20px; bottom: 158px; z-index: 3; }
 }
 @media (max-width: 767px) {
   .farm-content { padding: 16px 18px 56px; }
-  .farm-stage { min-height: 475px; padding: 24px 8px 175px 38px; }
-  .farm-wheel { max-width: 280px; }
-  .farm-stage .farm-mascot { width: min(76%, 270px); left: -20px; bottom: 0; }
+  .farm-scene { --wheel-d: 285px; }
+  .farm-stage { min-height: 560px; padding: 24px 4px 120px 12px; }
+  .farm-wheel-illustrated { margin-right: -20px; }
+  .farm-stage .farm-mascot { width: min(60%, 220px); left: 0; bottom: 0; }
   .farm-setup-mascot { max-width: 320px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge, Leaf, Sparkles, Pause, Play, ArrowLeft, Palette, Check } from "lucide-react";
+import { Minus, Plus, RotateCcw, Trophy, MoreHorizontal, Pencil, Users, CircleGauge, Sparkles, Pause, Play, ArrowLeft, Palette, Check } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import farm from "@/assets/strawberry-meadow.png.asset.json";
-import wheelFrame from "@/assets/strawberry-wheel-aligned.png.asset.json";
+import wheelFrame from "@/assets/strawberry-wheel-crop.png.asset.json";
 import { BerryCharacter } from "./BerryCharacter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -241,9 +241,6 @@ export function PointsWheel() {
     <main className="farm-scene" data-motion={motion} data-theme={theme}>
       {theme === "strawberry" && <img src={farm.url} alt="" className="farm-backdrop" fetchPriority="high" />}
       {theme === "strawberry" && <>
-      <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-one" />
-      <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-two" />
-      <Leaf aria-hidden="true" className="farm-decor farm-leaf farm-leaf-three" />
       <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-one" />
       <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-two" />
       <Sparkles aria-hidden="true" className="farm-decor farm-shine farm-shine-three" />
