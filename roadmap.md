@@ -25,6 +25,6 @@
 - [x] Verify both diameters, spinning, point editing, desktop and phone layout.
 
 # Lucky Wheel handover
-- [ ] Delete the old Lucky Wheel game (/play/wheel) and its entry from the game lists.
-- [ ] Rename 分數轉盤 / Points Wheel to 幸運轉盤 across the app, keeping the English name choice open.
-- [ ] Verify the home and game lists, the renamed page, and that no link points at the removed page.
+- [x] Delete the old Lucky Wheel game (/play/wheel) and its entry from the game lists.
+- [x] Rename 分數轉盤 / Points Wheel to 幸運轉盤 across the app, keeping the English name choice open.
+- [x] Verify the home and game lists, the renamed page, and that no link points at the removed page.
