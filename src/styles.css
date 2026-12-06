@@ -225,14 +225,14 @@
 @keyframes farm-twinkle { 0%,100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
 .farm-scene[data-motion="false"] *, .farm-scene[data-motion="false"] *::after { animation-play-state: paused !important; }
 @media (min-width: 768px) {
-  .farm-stage .farm-mascot { width: min(56%, 260px); left: -20px; bottom: 158px; z-index: 3; }
+  .farm-stage .farm-mascot { width: min(88%, 460px); left: -214px; bottom: 144px; z-index: 3; }
 }
 @media (max-width: 767px) {
   .farm-content { padding: 16px 18px 56px; }
   .farm-scene { --wheel-d: 285px; }
   .farm-stage { min-height: 560px; padding: 24px 4px 120px 12px; }
   .farm-wheel-illustrated { margin-right: -20px; }
-  .farm-stage .farm-mascot { width: min(60%, 220px); left: 0; bottom: 0; }
+  .farm-stage .farm-mascot { width: min(76%, 270px); left: -20px; bottom: 0; }
   .farm-setup-mascot { max-width: 320px; }
 }
 @media (prefers-reduced-motion: reduce) {

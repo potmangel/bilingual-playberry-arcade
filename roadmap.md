@@ -28,3 +28,7 @@
 - [x] Delete the old Lucky Wheel game (/play/wheel) and its entry from the game lists.
 - [x] Rename 分數轉盤 / Points Wheel to 幸運轉盤 across the app, keeping the English name choice open.
 - [x] Verify the home and game lists, the renamed page, and that no link points at the removed page.
+
+# Character size restore
+- [x] Return the desktop character to its original large size, repositioned so its whole body stays on screen.
+- [x] Verify no wheel number is hidden in either theme, and keep the phone size unchanged.
