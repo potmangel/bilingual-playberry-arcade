@@ -167,7 +167,7 @@ export function PointsWheel() {
       <div className="farm-stage">
       <div className={`farm-wheel ${theme === "strawberry" ? "farm-wheel-illustrated" : ""}`}>
         {theme === "classic" && <div className="farm-pointer" aria-hidden="true">▼</div>}
-        <svg viewBox="0 0 300 300" preserveAspectRatio={theme === "strawberry" ? "none" : undefined} className={theme === "strawberry" ? "farm-wheel-spinner" : "w-full drop-shadow-xl"} role="img" aria-label={tx("Points wheel", "分數轉盤")}>
+        <svg viewBox="0 0 300 300" preserveAspectRatio={theme === "strawberry" ? "none" : undefined} className={theme === "strawberry" ? "farm-wheel-spinner" : "w-full drop-shadow-xl"} role="img" aria-label={tx("Lucky wheel", "幸運轉盤")}>
           {theme === "classic" && <>
             <circle cx="150" cy="150" r="157" fill="var(--farm-rim)" stroke="var(--card)" strokeWidth="4" />
             <circle cx="150" cy="150" r="149" fill="var(--card)" />
@@ -248,7 +248,7 @@ export function PointsWheel() {
       <div className="farm-content">
         <Link to="/play" className="inline-flex items-center gap-2 rounded-full bg-card/90 px-3 py-2 text-sm font-bold"><ArrowLeft className="h-4 w-4" />{tx("All games", "所有遊戲")}</Link>
         <header className="mb-6 mt-5 flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0"><p className="farm-heading mb-1 text-sm font-extrabold text-berry">{themeInfo ? `${themeInfo.icon} ${tx(themeInfo.en, themeInfo.zh)}` : "Playberry"}</p><h1 className="farm-heading text-3xl font-extrabold sm:text-4xl">{tx("Points Wheel", "分數轉盤")}</h1></div>
+          <div className="min-w-0"><p className="farm-heading mb-1 text-sm font-extrabold text-berry">{themeInfo ? `${themeInfo.icon} ${tx(themeInfo.en, themeInfo.zh)}` : "Playberry"}</p><h1 className="farm-heading text-3xl font-extrabold sm:text-4xl">{tx("Lucky Wheel", "幸運轉盤")}</h1></div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button variant="outline" className="gap-2 font-extrabold" disabled={spinning} onClick={() => setThemeOpen(true)}><Palette className="h-4 w-4" />{tx("Theme", "主題")}</Button>
             <Button variant="outline" size="icon" title={motion ? tx("Pause animations", "暫停動畫") : tx("Play animations", "播放動畫")} aria-label={motion ? tx("Pause animations", "暫停動畫") : tx("Play animations", "播放動畫")} onClick={() => setMotion(!motion)}>{motion ? <Pause /> : <Play />}</Button>

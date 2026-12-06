@@ -23,12 +23,12 @@ export const Route = createFileRoute("/my-games")({
 function Page() {
   const { tx } = useI18n();
   const [games, setGames] = useState<SavedGame[] | null>(null);
-  useEffect(() => { void gameRepository.list().then(setGames); }, []);
+  useEffect(() => { void gameRepository.list().then((l) => setGames(l.filter((g) => g.kind === "quiz"))); }, []);
 
   const remove = async (g: SavedGame) => {
     if (!confirm(tx(`Delete "${g.data.title}"?`, `要刪除「${g.data.title}」嗎？`))) return;
     await gameRepository.remove(g.id);
-    setGames(await gameRepository.list());
+    setGames((await gameRepository.list()).filter((g) => g.kind === "quiz"));
   };
   const share = async (g: SavedGame) => {
     const url = `${window.location.origin}/play/${g.kind}?d=${encodeGame(g.data)}`;
@@ -58,8 +58,8 @@ function Page() {
               </div>
             </div>
             <div className="flex flex-wrap justify-end gap-1">
-              <Link to={g.kind === "wheel" ? "/play/wheel" : "/play/quiz"} search={{ id: g.id }} aria-label={tx("Play", "開始玩")} className="rounded-xl p-2 hover:bg-muted"><Play className="h-5 w-5" /></Link>
-              <Link to={g.kind === "wheel" ? "/create/wheel" : "/create/quiz"} search={{ id: g.id }} aria-label={tx("Edit", "編輯")} className="rounded-xl p-2 hover:bg-muted"><Pencil className="h-5 w-5" /></Link>
+              <Link to={"/play/quiz"} search={{ id: g.id }} aria-label={tx("Play", "開始玩")} className="rounded-xl p-2 hover:bg-muted"><Play className="h-5 w-5" /></Link>
+              <Link to={"/create/quiz"} search={{ id: g.id }} aria-label={tx("Edit", "編輯")} className="rounded-xl p-2 hover:bg-muted"><Pencil className="h-5 w-5" /></Link>
               <button onClick={() => share(g)} className="rounded-xl px-2 text-sm font-bold hover:bg-muted">{tx("Share", "分享")}</button>
               <button onClick={() => remove(g)} aria-label={tx("Delete", "刪除")} className="rounded-xl p-2 text-destructive hover:bg-muted"><Trash2 className="h-5 w-5" /></button>
             </div>

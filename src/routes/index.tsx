@@ -100,7 +100,6 @@ function Index() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link to="/create/wheel" className="btn-pop inline-flex h-14 items-center gap-2 bg-card px-6 text-lg font-extrabold">🎡 {tx("Custom wheel", "自訂轉盤")}</Link>
           <Link to="/create/quiz" className="btn-pop inline-flex h-14 items-center gap-2 bg-card px-6 text-lg font-extrabold">❓ {tx("Custom quiz", "自訂測驗")}</Link>
         </div>
       </section>
